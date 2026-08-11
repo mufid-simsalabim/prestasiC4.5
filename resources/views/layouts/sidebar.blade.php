@@ -1,16 +1,26 @@
+<style>
+    .no-scrollbar::-webkit-scrollbar {
+        display: none !important;
+    }
+    .no-scrollbar {
+        -ms-overflow-style: none !important;
+        scrollbar-width: none !important;
+    }
+</style>
+
 <div class="hidden md:flex md:w-64 md:flex-col md:fixed md:inset-y-0 print:hidden">
-    <div class="flex-1 flex flex-col min-h-0 border-r border-gray-200 bg-white dark:bg-gray-800">
-        <div class="flex-1 flex flex-col pt-5 pb-4 overflow-y-auto">
+    <div class="flex-1 flex flex-col min-h-0 border-r border-[#0d6d42] bg-[#055030]">
+        <div class="flex-1 flex flex-col pt-5 pb-4 overflow-y-auto no-scrollbar">
             <div class="flex flex-col items-center flex-shrink-0 px-4 mt-2 text-center">
                 <a href="{{ route('dashboard') }}" class="block">
                     <img src="{{ asset('images/logo.png') }}" class="h-20 w-auto mx-auto mb-2" alt="Logo MIS Assolahiyyah">
-                    <span class="text-xs font-extrabold text-indigo-650 dark:text-indigo-400 block leading-tight">
+                    <span class="text-xs font-extrabold text-white block leading-tight">
                         Penentuan Prestasi Siswa<br>MIS ASSOLAHIYYAH
                     </span>
                 </a>
             </div>
             
-            <nav class="mt-8 flex-1 px-2 space-y-2 bg-white dark:bg-gray-800">
+            <nav class="mt-8 flex-1 px-2 space-y-2 bg-[#055030]">
                 @if(auth()->user()->role === 'Admin')
                     <x-sidebar-link :href="route('admin.dashboard')" :active="request()->routeIs('admin.dashboard')">
                         <svg class="mr-3 flex-shrink-0 h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -61,6 +71,8 @@
                         </svg>
                         Rule C4.5
                     </x-sidebar-link>
+
+
                 @elseif(auth()->user()->role === 'Guru Kelas')
                     <x-sidebar-link :href="route('guru.dashboard')" :active="request()->routeIs('guru.dashboard')">
                         <svg class="mr-3 flex-shrink-0 h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -92,31 +104,6 @@
                 @endif
             </nav>
         </div>
-        <div class="flex-shrink-0 flex flex-col border-t border-gray-200 dark:border-gray-700 p-4 bg-gray-50/60 dark:bg-gray-900/60 backdrop-blur-md">
-            <div class="mb-2 text-xs font-bold text-gray-500 dark:text-gray-400 leading-none truncate max-w-[220px]">
-                Selamat datang, {{ Auth::user()->name }}
-            </div>
-            <a href="{{ route('profile.edit') }}" class="flex-shrink-0 w-full group block mt-1">
-                <div class="flex items-center">
-                    <div>
-                        @if(Auth::user()->photo)
-                            <img class="inline-block h-9 w-9 rounded-full object-cover border border-indigo-400" src="{{ asset('storage/' . Auth::user()->photo) }}" alt="Foto Profil">
-                        @else
-                            <div class="inline-flex items-center justify-center h-9 w-9 rounded-full bg-indigo-600">
-                                <span class="text-sm font-medium leading-none text-white">{{ substr(Auth::user()->name, 0, 1) }}</span>
-                            </div>
-                        @endif
-                    </div>
-                    <div class="ml-3">
-                        <p class="text-sm font-bold text-gray-800 dark:text-gray-300 group-hover:text-gray-900 dark:group-hover:text-white truncate max-w-[140px]">
-                            {{ Auth::user()->name }}
-                        </p>
-                        <p class="text-xs font-medium text-gray-500 dark:text-gray-400 group-hover:text-gray-700 dark:group-hover:text-gray-305">
-                            {{ Auth::user()->role }}
-                        </p>
-                    </div>
-                </div>
-            </a>
-        </div>
+
     </div>
 </div>

@@ -2,8 +2,8 @@
 
 @php
 $classes = ($active ?? false)
-            ? 'bg-gray-100 text-gray-900 dark:bg-gray-900 dark:text-white group flex items-center px-2 py-2 text-sm font-medium rounded-md'
-            : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900 dark:text-gray-300 dark:hover:bg-gray-700 dark:hover:text-white group flex items-center px-2 py-2 text-sm font-medium rounded-md';
+            ? 'bg-[#107A4B] text-white group flex items-center px-3 py-2.5 text-sm font-semibold rounded-lg shadow-sm'
+            : 'text-emerald-100 hover:bg-[#0d6d42] hover:text-white group flex items-center px-3 py-2.5 text-sm font-medium rounded-lg transition duration-150';
 @endphp
 
 <a {{ $attributes->merge(['class' => $classes]) }}>

@@ -16,7 +16,7 @@ return new class extends Migration
             $table->foreignId('user_id')->constrained('users')->cascadeOnDelete();
             $table->string('nama');
             $table->string('kelas');
-            $table->string('nilai_ujian');
+            $table->string('nilai_rata_rata');
             $table->string('kehadiran');
             $table->string('keaktifan');
             $table->string('sikap');

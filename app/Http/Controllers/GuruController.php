@@ -14,7 +14,8 @@ class GuruController extends Controller
 
     public function dashboard()
     {
-        $kelasIds = \App\Models\Kelas::where('user_id', auth()->id())->pluck('id');
+        $kelas = \App\Models\Kelas::where('user_id', auth()->id())->get();
+        $kelasIds = $kelas->pluck('id');
         $totalSiswa = Siswa::whereIn('kelas_id', $kelasIds)->count();
         
         $siswaIds = Siswa::whereIn('kelas_id', $kelasIds)->pluck('id');
@@ -24,7 +25,7 @@ class GuruController extends Controller
         
         $siswaTest = Siswa::whereIn('kelas_id', $kelasIds)->first();
         
-        return view('guru.dashboard', compact('totalSiswa', 'berprestasi', 'siswaTest'));
+        return view('guru.dashboard', compact('totalSiswa', 'berprestasi', 'siswaTest', 'kelas'));
     }
 
     public function createEvaluasi(Siswa $siswa)
@@ -85,7 +86,7 @@ class GuruController extends Controller
                     $attr = trim($matches[1]);
                     $val = trim($matches[2]);
                     
-                    if ($attr === 'nilai_ujian' && $kategoriNilai !== $val) $matched = false;
+                    if ($attr === 'nilai_rata_rata' && $kategoriNilai !== $val) $matched = false;
                     if ($attr === 'kehadiran' && $kategoriKehadiran !== $val) $matched = false;
                     if ($attr === 'keaktifan' && $kategoriKeaktifan !== $val) $matched = false;
                     if ($attr === 'sikap' && $kategoriSikap !== $val) $matched = false;
@@ -266,5 +267,32 @@ class GuruController extends Controller
         }
 
         return view('guru.laporan.eraport', compact('evaluasi'));
+    }
+
+    public function laporanPreview()
+    {
+        $kelas = \App\Models\Kelas::where('user_id', auth()->id())->first();
+        $evaluasis = collect();
+
+        if ($kelas) {
+            $siswaIds = Siswa::where('kelas_id', $kelas->id)->pluck('id');
+            // Get latest evaluations for each student, sorted by average score descending
+            $evaluasis = EvaluasiPrestasi::whereIn('siswa_id', $siswaIds)
+                ->whereIn('id', function($query) {
+                    $query->selectRaw('max(id)')
+                        ->from('evaluasi_prestasis')
+                        ->groupBy('siswa_id');
+                })
+                ->with(['siswa', 'detailNilaiMapels.mapel'])
+                ->orderByDesc('nilai_rata_ujian')
+                ->get();
+            
+            $rank = 1;
+            $evaluasis->each(function($ev) use (&$rank) {
+                $ev->ranking = $rank++;
+            });
+        }
+
+        return view('guru.laporan.preview', compact('evaluasis', 'kelas'));
     }
 }

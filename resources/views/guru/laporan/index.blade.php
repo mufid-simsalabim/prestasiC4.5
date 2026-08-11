@@ -1,32 +1,23 @@
 <x-app-layout>
     <x-slot name="header">
-        <div class="flex justify-between items-center print:hidden">
-            <h2 class="font-semibold text-xl text-gray-800 dark:text-gray-200 leading-tight">
-                {{ __('Laporan Hasil Evaluasi') }}
-            </h2>
-            <button onclick="window.print()" class="bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-6 rounded-lg shadow-md transition duration-300 flex items-center">
-                <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
-                Cetak Laporan
-            </button>
-        </div>
     </x-slot>
 
-    <!-- Letterhead for Print Mode Only -->
-    <div class="hidden print:block text-center mb-8 border-b-2 border-black pb-4">
-        <h1 class="text-2xl font-bold text-black uppercase">MIS ASSOLAHIYYAH</h1>
-        <p class="text-sm text-black italic">Jl. Assolahiyyah No. 45, Karawang, Jawa Barat</p>
-        <h2 class="text-lg font-bold text-black mt-4 uppercase underline">Laporan Penentuan Prestasi Siswa</h2>
-        <p class="text-xs text-black mt-1">Dicetak pada: {{ now()->translatedFormat('d F Y H:i') }} oleh {{ auth()->user()->name }}</p>
-    </div>
+
 
     <div class="py-12 print:py-0">
         <div class="max-w-7xl mx-auto sm:px-6 lg:px-8 print:px-0">
             <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-sm sm:rounded-lg print:shadow-none print:bg-transparent">
                 <div class="p-6 text-gray-900 dark:text-gray-100 print:p-0">
-                    <h3 class="text-lg font-bold mb-4 text-gray-800 dark:text-white print:hidden">Riwayat Prestasi Siswa</h3>
+                    <div class="flex justify-between items-center mb-6">
+                        <h3 class="text-lg font-bold text-gray-800 dark:text-white">Riwayat Prestasi Siswa</h3>
+                        <a href="{{ route('guru.laporan.preview') }}" class="bg-[#0a5c36] hover:bg-[#074629] text-white font-bold py-2 px-6 rounded-lg shadow-md transition duration-300 flex items-center text-xs">
+                            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
+                            Cetak Laporan
+                        </a>
+                    </div>
                     
                     <div class="overflow-x-auto">
-                        <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700 border dark:border-gray-700 print:border-black print:text-black">
+                        <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700 border dark:border-gray-700 print:border-black print:text-black" style="min-width: 1200px;">
                             <thead class="bg-gray-50 dark:bg-gray-700 print:bg-gray-100">
                                 <tr>
                                     <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase print:text-black print:border-b">Rank</th>
@@ -84,44 +75,5 @@
         </div>
     </div>
 
-    <!-- Print Custom Stylesheet -->
-    <style>
-        @media print {
-            body {
-                background: white !important;
-                color: black !important;
-            }
-            /* Hide sidebar, topbar, footer and print button */
-            .print\:hidden,
-            header,
-            nav,
-            aside,
-            button,
-            .hidden-print,
-            form {
-                display: none !important;
-            }
-            /* Remove padding/margins of the wrapper divs */
-            main {
-                padding: 0 !important;
-                margin: 0 !important;
-            }
-            .md\:pl-64 {
-                padding-left: 0 !important;
-            }
-            .overflow-x-auto {
-                overflow: visible !important;
-            }
-            /* Table formatting */
-            table {
-                width: 100% !important;
-                border-collapse: collapse !important;
-            }
-            th, td {
-                border: 1px solid black !important;
-                padding: 8px !important;
-                font-size: 11px !important;
-            }
-        }
-    </style>
+
 </x-app-layout>

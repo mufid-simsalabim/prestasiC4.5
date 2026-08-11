@@ -13,6 +13,12 @@
                 </div>
             @endif
 
+            @if (session('error'))
+                <div class="mb-4 bg-red-100 border-l-4 border-red-500 text-red-700 p-4 rounded shadow" role="alert">
+                    <p>{{ session('error') }}</p>
+                </div>
+            @endif
+
             <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
                 <!-- Form Area -->
                 <div class="lg:col-span-1">
@@ -23,13 +29,13 @@
                             @csrf
                             
                             <div>
-                                <x-input-label for="file_csv" :value="__('Pilih File CSV')" />
-                                <input type="file" id="file_csv" name="file_csv" accept=".csv, .txt" class="block mt-1 w-full text-sm text-gray-955 dark:text-gray-200 border border-gray-300 rounded-lg cursor-pointer bg-gray-55 focus:outline-none dark:bg-gray-700 dark:border-gray-600" required>
+                                <x-input-label for="file_csv" :value="__('Pilih File Excel / CSV')" />
+                                <input type="file" id="file_csv" name="file_csv" accept=".csv, .txt, .xlsx, .xls" class="block mt-1 w-full text-sm text-gray-955 dark:text-gray-200 border border-gray-300 rounded-lg cursor-pointer bg-gray-55 focus:outline-none dark:bg-gray-700 dark:border-gray-600" required>
                                 <x-input-error :messages="$errors->get('file_csv')" class="mt-2" />
                             </div>
                             
                             <div class="mt-2 text-xs text-gray-500 dark:text-gray-400 leading-relaxed">
-                                Kolom wajib: <br><strong>nama, kelas, nilai_ujian, kehadiran, keaktifan, sikap, keputusan_akhir</strong>.
+                                Kolom wajib: <br><strong>nama, kelas, nilai_rata_rata, kehadiran, keaktifan, sikap, keputusan_akhir</strong>.
                             </div>
 
                             <div class="mt-4 flex flex-col space-y-2">
@@ -38,7 +44,7 @@
                                 </x-primary-button>
                                 
                                 <a href="{{ route('admin.datalatih.template') }}" class="inline-flex justify-center items-center px-4 py-2 bg-gray-100 dark:bg-gray-700 border border-transparent rounded-md font-semibold text-xs text-gray-700 dark:text-gray-300 uppercase tracking-widest hover:bg-gray-200 dark:hover:bg-gray-600 active:bg-gray-300 focus:outline-none transition ease-in-out duration-150 text-center">
-                                    {{ __('Template CSV') }}
+                                    {{ __('Template Excel/CSV') }}
                                 </a>
                             </div>
                         </form>
@@ -54,7 +60,7 @@
                                 <tr>
                                     <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase">Nama</th>
                                     <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase">Kelas</th>
-                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase">Ujian</th>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase">Nilai Rata-rata</th>
                                     <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase">Kehadiran</th>
                                     <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase">Keaktifan</th>
                                     <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase">Sikap</th>
@@ -67,7 +73,7 @@
                                     <tr>
                                         <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-900 dark:text-white">{{ $d->nama }}</td>
                                         <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-500 dark:text-gray-300">{{ $d->kelas }}</td>
-                                        <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-500 dark:text-gray-300">{{ $d->nilai_ujian }}</td>
+                                        <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-500 dark:text-gray-300">{{ $d->nilai_rata_rata }}</td>
                                         <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-500 dark:text-gray-300">{{ $d->kehadiran }}</td>
                                         <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-500 dark:text-gray-300">{{ $d->keaktifan }}</td>
                                         <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-500 dark:text-gray-300">{{ $d->sikap }}</td>

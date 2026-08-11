@@ -21,7 +21,7 @@ class C45EngineController extends Controller
         \Illuminate\Support\Facades\Schema::enableForeignKeyConstraints();
 
         // Attributes list
-        $attributes = ['nilai_ujian', 'kehadiran', 'keaktifan', 'sikap'];
+        $attributes = ['nilai_rata_rata', 'kehadiran', 'keaktifan', 'sikap'];
 
         // Build tree recursively
         $tree = $this->buildTree($dataLatih, $attributes);

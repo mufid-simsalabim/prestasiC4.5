@@ -42,11 +42,24 @@ Route::get('/', function () {
         });
 
         if ($rankedSiswas->count() > 0) {
-            $classRankings[$k->nama_kelas . ' (' . $k->tahun_ajaran . ')'] = $rankedSiswas;
+            $classRankings[] = [
+                'nama_kelas' => $k->nama_kelas,
+                'tahun_ajaran' => $k->tahun_ajaran,
+                'students' => $rankedSiswas
+            ];
         }
     }
 
-    return view('welcome', compact('classRankings'));
+    // Sort by academic year descending, then by class name ascending
+    usort($classRankings, function($a, $b) {
+        $yearCmp = strcmp($b['tahun_ajaran'], $a['tahun_ajaran']);
+        if ($yearCmp !== 0) return $yearCmp;
+        return strcmp($a['nama_kelas'], $b['nama_kelas']);
+    });
+
+    $tahunAjarans = array_values(array_unique(array_column($classRankings, 'tahun_ajaran')));
+
+    return view('welcome', compact('classRankings', 'tahunAjarans'));
 });
 
 Route::get('/dashboard', function () {
@@ -113,6 +126,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
         // Evaluasi & Laporan
         Route::get('/evaluasi', [GuruController::class, 'evaluasiIndex'])->name('evaluasi.index');
         Route::get('/laporan', [GuruController::class, 'laporanIndex'])->name('laporan.index');
+        Route::get('/laporan/preview', [GuruController::class, 'laporanPreview'])->name('laporan.preview');
         Route::get('/laporan/eraport/{evaluasi}', [GuruController::class, 'eraportPrint'])->name('laporan.eraport');
         Route::get('/evaluasi/create/{siswa}', [GuruController::class, 'createEvaluasi'])->name('evaluasi.create');
         Route::post('/evaluasi/create/{siswa}', [GuruController::class, 'evaluasi'])->name('evaluasi.store');

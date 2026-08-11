@@ -8,7 +8,7 @@
         <!-- Username or Email Address -->
         <div>
             <x-input-label for="login" :value="__('Username atau Email')" />
-            <x-text-input id="login" class="block mt-1 w-full" type="text" name="login" :value="old('login')" required autofocus autocomplete="username" />
+            <x-text-input id="login" class="block mt-1 w-full focus:border-[#0a5c36] focus:ring-[#0a5c36]" type="text" name="login" :value="old('login')" required autofocus autocomplete="username" />
             <x-input-error :messages="$errors->get('login')" class="mt-2" />
         </div>
 
@@ -16,7 +16,7 @@
         <div class="mt-4">
             <x-input-label for="password" :value="__('Password')" />
 
-            <x-text-input id="password" class="block mt-1 w-full"
+            <x-text-input id="password" class="block mt-1 w-full focus:border-[#0a5c36] focus:ring-[#0a5c36]"
                             type="password"
                             name="password"
                             required autocomplete="current-password" />
@@ -27,21 +27,15 @@
         <!-- Remember Me -->
         <div class="block mt-4">
             <label for="remember_me" class="inline-flex items-center">
-                <input id="remember_me" type="checkbox" class="rounded border-gray-300 text-indigo-600 shadow-sm focus:ring-indigo-500" name="remember">
-                <span class="ms-2 text-sm text-gray-600">{{ __('Remember me') }}</span>
+                <input id="remember_me" type="checkbox" class="rounded border-gray-300 text-[#0a5c36] focus:ring-[#0a5c36] dark:bg-gray-800 dark:border-gray-700 shadow-sm" name="remember">
+                <span class="ms-2 text-sm text-gray-600 dark:text-gray-400 font-semibold">{{ __('Remember me') }}</span>
             </label>
         </div>
 
-        <div class="flex items-center justify-end mt-4">
-            @if (Route::has('password.request'))
-                <a class="underline text-sm text-gray-600 hover:text-gray-900 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500" href="{{ route('password.request') }}">
-                    {{ __('Forgot your password?') }}
-                </a>
-            @endif
-
-            <x-primary-button class="ms-3">
+        <div class="flex items-center justify-end mt-6">
+            <button type="submit" class="w-full inline-flex items-center justify-center px-6 py-2.5 bg-[#0a5c36] hover:bg-[#074629] text-white font-bold text-sm rounded-lg shadow-md hover:shadow-lg transition duration-300 transform hover:-translate-y-0.5 focus:outline-none focus:ring-2 focus:ring-[#0a5c36] focus:ring-offset-2">
                 {{ __('Log in') }}
-            </x-primary-button>
+            </button>
         </div>
     </form>
 </x-guest-layout>

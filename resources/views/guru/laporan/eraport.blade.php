@@ -1,29 +1,37 @@
 <x-app-layout>
     <x-slot name="header">
-        <div class="flex justify-between items-center print:hidden">
-            <div class="flex items-center space-x-4">
-                <a href="{{ route('guru.laporan.index') }}" class="inline-flex items-center px-4 py-2 bg-gray-100 dark:bg-gray-700 border border-transparent rounded-md font-semibold text-xs text-gray-700 dark:text-gray-300 uppercase tracking-widest hover:bg-gray-200 dark:hover:bg-gray-600 transition">
-                    &larr; Kembali
-                </a>
-                <h2 class="font-semibold text-xl text-gray-800 dark:text-gray-200 leading-tight">
-                    {{ __('E-Raport: ') }} {{ $evaluasi->siswa->nama_lengkap }}
-                </h2>
-            </div>
-            <button onclick="window.print()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2 px-6 rounded-lg shadow-md transition flex items-center">
-                <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
-                Cetak E-Raport
-            </button>
-        </div>
     </x-slot>
 
     <div class="py-12 print:py-0">
         <div class="max-w-4xl mx-auto sm:px-6 lg:px-8 print:px-0">
-            <div class="bg-white dark:bg-gray-800 p-8 rounded-lg shadow print:shadow-none print:p-0 dark:text-gray-100">
+            <!-- Action Buttons Bar -->
+            <div class="flex justify-between items-center mb-6 print:hidden bg-white dark:bg-gray-800 p-4 rounded-xl border border-gray-200/80 dark:border-gray-700/85 shadow-sm">
+                <div class="flex items-center space-x-4">
+                    <a href="{{ route('guru.laporan.index') }}" class="inline-flex items-center px-4 py-2 bg-gray-100 dark:bg-gray-700 border border-transparent rounded-md font-semibold text-xs text-gray-700 dark:text-gray-300 uppercase tracking-widest hover:bg-gray-200 dark:hover:bg-gray-600 transition">
+                        &larr; Kembali
+                    </a>
+                    <h2 class="font-bold text-lg text-gray-850 dark:text-white leading-tight">
+                        {{ __('E-Raport: ') }} {{ $evaluasi->siswa->nama_lengkap }}
+                    </h2>
+                </div>
+                <div class="flex items-center space-x-2">
+                    <button onclick="window.print()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2 px-4 rounded-lg shadow-md transition flex items-center text-xs">
+                        <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
+                        Cetak E-Raport
+                    </button>
+                    <button onclick="downloadPDF()" class="bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-4 rounded-lg shadow-md transition flex items-center text-xs">
+                        <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"></path></svg>
+                        Simpan PDF
+                    </button>
+                </div>
+            </div>
+
+            <div id="eraport-card" class="bg-white dark:bg-gray-800 p-8 rounded-lg shadow print:shadow-none print:p-0 dark:text-gray-100">
                 
                 <!-- Kop Surat / Letterhead -->
                 <div class="text-center border-b-4 border-double border-black pb-4 mb-6">
-                    <h1 class="text-2xl font-bold text-black dark:text-white uppercase leading-tight">MIS ASSOLAHIYYAH</h1>
-                    <p class="text-sm text-gray-600 dark:text-gray-400 italic">Dusun Krajan RT. 01/01, Desa Kalangsari, Kec. Rengasdengklok, Karawang</p>
+                    <h1 class="text-2xl font-bold text-black dark:text-white uppercase leading-tight">MIS ASSOLAHIYYAH WARUNGKONDANG</h1>
+                    <p class="text-sm text-gray-600 dark:text-gray-400 italic">Kampung Cipadangkalapa RT 02 RW 04, Desa Cikaroya, Kecamatan Warungkondang, Kabupaten Cianjur, Provinsi Jawa Barat</p>
                     <p class="text-xs text-gray-500 mt-0.5">Telepon: (0267) 123456 | Email: mis.assolahiyyah@gmail.com</p>
                 </div>
 
@@ -122,7 +130,7 @@
                         <span class="text-xs text-gray-500 dark:text-gray-400 block mt-1">NIP: .......................................</span>
                     </div>
                     <div class="text-center">
-                        <p class="mb-16">Rengasdengklok, {{ \Carbon\Carbon::parse($evaluasi->tanggal_evaluasi)->translatedFormat('d F Y') }}<br>Wali Kelas</p>
+                        <p class="mb-16">Warungkondang, {{ \Carbon\Carbon::parse($evaluasi->tanggal_evaluasi)->translatedFormat('d F Y') }}<br>Wali Kelas</p>
                         <strong class="underline block">{{ auth()->user()->name }}</strong>
                         <span class="text-xs text-gray-500 dark:text-gray-400 block mt-1">NUPTK: ...................................</span>
                     </div>
@@ -165,4 +173,27 @@
             }
         }
     </style>
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <script>
+        function downloadPDF() {
+            const element = document.getElementById('eraport-card');
+            
+            const opt = {
+                margin:       [0.4, 0.4, 0.4, 0.4],
+                filename:     'E-Raport_{{ str_replace(' ', '_', $evaluasi->siswa->nama_lengkap) }}.pdf',
+                image:        { type: 'jpeg', quality: 0.98 },
+                html2canvas:  { scale: 2, useCORS: true, backgroundColor: '#ffffff' },
+                jsPDF:        { unit: 'in', format: 'a4', orientation: 'portrait' }
+            };
+            
+            const originalClass = element.className;
+            // Temporarily force white background and dark text, removing any dark theme overrides for the PDF content
+            element.className = "bg-white text-black p-8 rounded-lg";
+            
+            html2pdf().set(opt).from(element).toPdf().get('pdf').then(function (pdf) {
+                element.className = originalClass;
+            }).save();
+        }
+    </script>
 </x-app-layout>

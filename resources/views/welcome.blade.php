@@ -6,6 +6,9 @@
 
         <title>MIS ASSOLAHIYYAH - Penentuan Prestasi Siswa</title>
 
+        <!-- Favicon -->
+        <link rel="icon" href="{{ asset('images/logo.png') }}" type="image/png">
+
         <!-- Fonts -->
         <link rel="preconnect" href="https://fonts.bunny.net">
         <link href="https://fonts.bunny.net/css?family=outfit:400,500,600,750,800|figtree:400,500,600&display=swap" rel="stylesheet" />
@@ -21,12 +24,12 @@
                 <div class="flex items-center space-x-3">
                     <img src="{{ asset('images/logo.png') }}" class="h-12 w-auto" alt="Logo MIS Assolahiyyah">
                     <div>
-                        <h1 class="text-md font-extrabold text-indigo-650 dark:text-indigo-400 tracking-tight leading-none uppercase">MIS ASSOLAHIYYAH</h1>
+                        <h1 class="text-md font-extrabold text-[#0a5c36] dark:text-[#107A4B] tracking-tight leading-none uppercase">MIS ASSOLAHIYYAH</h1>
                         <span class="text-xs text-gray-500 dark:text-gray-400 font-semibold block mt-0.5">Penentuan Prestasi Siswa</span>
                     </div>
                 </div>
                 <div>
-                    <a href="{{ route('login') }}" class="inline-flex items-center justify-center px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm rounded-lg shadow-md hover:shadow-lg transition duration-300 transform hover:-translate-y-0.5">
+                    <a href="{{ route('login') }}" class="inline-flex items-center justify-center px-5 py-2.5 bg-[#0a5c36] hover:bg-[#074629] text-white font-bold text-sm rounded-lg shadow-md hover:shadow-lg transition duration-300 transform hover:-translate-y-0.5">
                         <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"></path></svg>
                         Login Sistem
                     </a>
@@ -37,38 +40,43 @@
         <!-- Main Content -->
         <main class="flex-grow">
             <!-- Hero Section -->
-            <section class="relative overflow-hidden py-16 bg-gradient-to-br from-indigo-50 via-white to-gray-50 dark:from-gray-950 dark:via-gray-900 dark:to-gray-950">
+            <section class="relative overflow-hidden py-16 bg-gradient-to-br from-emerald-50/50 via-white to-gray-50 dark:from-gray-950 dark:via-gray-900 dark:to-gray-950">
                 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center">
-                    <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-indigo-100 text-indigo-800 dark:bg-indigo-900/60 dark:text-indigo-300 mb-6">
-                        Sistem Kecerdasan Buatan Algoritma C4.5
-                    </span>
                     <h2 class="text-4xl sm:text-5xl font-black text-gray-900 dark:text-white tracking-tight leading-tight max-w-4xl mx-auto font-outfit">
-                        Selamat Datang di Portal Prestasi Siswa <span class="text-indigo-600 dark:text-indigo-400">MIS Assolahiyyah</span>
+                        Selamat Datang di Portal Prestasi Siswa <span class="text-[#0a5c36] dark:text-[#107A4B]">MIS Assolahiyyah</span>
                     </h2>
-                    <p class="mt-6 text-md text-gray-600 dark:text-gray-400 max-w-2xl mx-auto leading-relaxed">
-                        Sistem analisis prestasi terintegrasi untuk mengklasifikasikan siswa berprestasi berdasarkan evaluasi parameter akademik dan non-akademik menggunakan Engine Klasifikasi Data C4.5.
-                    </p>
                 </div>
             </section>
 
             <!-- Rankings Section -->
             <section class="py-12 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                <div class="border-b border-gray-200 dark:border-gray-800 pb-5 mb-8 text-center sm:text-left">
-                    <h3 class="text-2xl font-bold text-gray-900 dark:text-white font-outfit">Daftar Rangking Tiap Kelas</h3>
-                    <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">Berikut adalah data peringkat siswa berprestasi berdasarkan hasil evaluasi akademik terakhir di masing-masing kelas binaan.</p>
+                <div class="border-b border-gray-200 dark:border-gray-800 pb-5 mb-8 text-center sm:text-left flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                    <div>
+                        <h3 class="text-2xl font-bold text-gray-900 dark:text-white font-outfit">Daftar Rangking Tiap Kelas</h3>
+                        <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">Berikut adalah data peringkat siswa berprestasi berdasarkan hasil evaluasi akademik terakhir di masing-masing kelas binaan.</p>
+                    </div>
+                    @if(count($classRankings) > 0)
+                        <div class="flex items-center space-x-3 justify-center sm:justify-end">
+                            <label for="tahun-ajaran-select" class="text-sm font-bold text-gray-700 dark:text-gray-300 whitespace-nowrap">Tahun Ajaran:</label>
+                            <select id="tahun-ajaran-select" onchange="filterTahunAjaran(this.value)" class="bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-lg py-1.5 px-3 text-sm font-bold text-gray-700 dark:text-gray-300 focus:outline-none focus:ring-2 focus:ring-[#0a5c36] shadow-sm">
+                                @foreach($tahunAjarans as $year)
+                                    <option value="{{ $year }}">{{ $year }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                    @endif
                 </div>
 
                 @if(count($classRankings) > 0)
                     <!-- Tabs Navigation -->
                     <div class="flex flex-wrap gap-2 mb-8 justify-center sm:justify-start">
                         @php $i = 0; @endphp
-                        @foreach($classRankings as $className => $students)
-                            <button onclick="switchTab('tab-{{ $i }}')" id="btn-tab-{{ $i }}" class="tab-btn px-5 py-2.5 font-bold text-sm rounded-lg shadow-sm border transition duration-300 focus:outline-none 
-                                {{ $i === 0 
-                                    ? 'bg-indigo-600 text-white border-indigo-600 dark:bg-indigo-600 dark:text-white' 
-                                    : 'bg-white text-gray-700 border-gray-300 hover:bg-gray-100 dark:bg-gray-800 dark:text-gray-300 dark:border-gray-700 dark:hover:bg-gray-700' 
-                                }}">
-                                Kelas {{ $className }}
+                        @foreach($classRankings as $ranking)
+                            <button onclick="switchTab('tab-{{ $i }}')" 
+                                    id="btn-tab-{{ $i }}" 
+                                    data-tahun-ajaran="{{ $ranking['tahun_ajaran'] }}"
+                                    class="tab-btn px-5 py-2.5 font-bold text-sm rounded-lg shadow-sm border transition duration-300 focus:outline-none hidden">
+                                Kelas {{ $ranking['nama_kelas'] }}
                             </button>
                             @php $i++; @endphp
                         @endforeach
@@ -77,10 +85,11 @@
                     <!-- Tabs Content -->
                     <div class="space-y-6">
                         @php $i = 0; @endphp
-                        @foreach($classRankings as $className => $students)
-                            <div id="tab-{{ $i }}" class="tab-content {{ $i === 0 ? '' : 'hidden' }} bg-white dark:bg-gray-900 rounded-xl shadow-md border border-gray-200 dark:border-gray-800 overflow-hidden transition duration-300">
+                        @foreach($classRankings as $ranking)
+                            @php $students = $ranking['students']; @endphp
+                            <div id="tab-{{ $i }}" data-tahun-ajaran="{{ $ranking['tahun_ajaran'] }}" class="tab-content hidden bg-white dark:bg-gray-900 rounded-xl shadow-md border border-gray-200 dark:border-gray-800 overflow-hidden transition duration-300">
                                 <div class="p-6 border-b border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-gray-850">
-                                    <h4 class="font-bold text-lg text-gray-850 dark:text-white">Peringkat Kelas {{ $className }}</h4>
+                                    <h4 class="font-bold text-lg text-gray-850 dark:text-white">Peringkat Kelas {{ $ranking['nama_kelas'] }}</h4>
                                 </div>
                                 <div class="overflow-x-auto">
                                     <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-800">
@@ -89,13 +98,13 @@
                                                 <th class="px-6 py-4 text-left text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider w-24">Rank</th>
                                                 <th class="px-6 py-4 text-left text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider w-36">NIS</th>
                                                 <th class="px-6 py-4 text-left text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Nama Lengkap</th>
-                                                <th class="px-6 py-4 text-center text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider w-40">Nilai Rata-rata</th>
-                                                <th class="px-6 py-4 text-center text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider w-44">Status Prestasi</th>
+                                                <th class="px-6 py-4 text-center text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider w-32">Kelas</th>
+                                                <th class="px-6 py-4 text-center text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider w-40">Tahun Ajaran</th>
                                             </tr>
                                         </thead>
                                         <tbody class="divide-y divide-gray-100 dark:divide-gray-800">
                                             @foreach($students as $s)
-                                                <tr class="hover:bg-gray-50 dark:hover:bg-gray-850/40 transition duration-150">
+                                                <tr class="hover:bg-gray-50 dark:hover:bg-gray-855/40 transition duration-150">
                                                     <td class="px-6 py-4 whitespace-nowrap text-sm font-extrabold text-gray-900 dark:text-white">
                                                         <span class="inline-flex items-center justify-center px-3 py-1 rounded-full text-xs font-bold 
                                                             {{ $s->ranking == 1 ? 'bg-amber-100 text-amber-800 border border-amber-200' : '' }}
@@ -108,12 +117,8 @@
                                                     </td>
                                                     <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-800 dark:text-gray-300">{{ $s->siswa->nis }}</td>
                                                     <td class="px-6 py-4 whitespace-nowrap text-sm font-bold text-gray-900 dark:text-white">{{ $s->siswa->nama_lengkap }}</td>
-                                                    <td class="px-6 py-4 whitespace-nowrap text-sm font-extrabold text-center text-indigo-600 dark:text-indigo-400">{{ number_format($s->avg_score, 1) }}</td>
-                                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-center">
-                                                        <span class="px-3 py-1 rounded-full text-xs font-bold {{ $s->decision == 'Berprestasi' ? 'bg-green-100 text-green-800 dark:bg-green-950 dark:text-green-300' : 'bg-red-100 text-red-800 dark:bg-red-950 dark:text-red-300' }}">
-                                                            {{ $s->decision }}
-                                                        </span>
-                                                    </td>
+                                                    <td class="px-6 py-4 whitespace-nowrap text-sm font-bold text-center text-gray-700 dark:text-gray-300">{{ $ranking['nama_kelas'] }}</td>
+                                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-center text-gray-500 dark:text-gray-400">{{ $ranking['tahun_ajaran'] }}</td>
                                                 </tr>
                                             @endforeach
                                         </tbody>
@@ -136,7 +141,7 @@
         <!-- Footer -->
         <footer class="bg-white dark:bg-gray-900 border-t border-gray-200 dark:border-gray-850 py-6 mt-16 transition duration-300">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center text-xs text-gray-500 dark:text-gray-400">
-                <p>&copy; {{ date('Y') }} MIS ASSOLAHIYYAH Rengasdengklok. All rights reserved.</p>
+                <p>&copy; {{ date('Y') }} MIS ASSOLAHIYYAH Warungkondang. All rights reserved.</p>
             </div>
         </footer>
 
@@ -157,11 +162,44 @@
                 });
 
                 // Set selected button as active
-                var activeBtn = document.querySelector('[onclick="switchTab(\'' + tabId + '\')"]');
+                var activeBtn = document.getElementById('btn-' + tabId);
                 if (activeBtn) {
-                    activeBtn.className = "tab-btn px-5 py-2.5 font-bold text-sm rounded-lg shadow-sm border transition duration-300 focus:outline-none bg-indigo-600 text-white border-indigo-600 dark:bg-indigo-600 dark:text-white";
+                    activeBtn.className = "tab-btn px-5 py-2.5 font-bold text-sm rounded-lg shadow-sm border transition duration-300 focus:outline-none bg-[#0a5c36] text-white border-[#0a5c36]";
                 }
             }
+
+            function filterTahunAjaran(selectedYear) {
+                // Hide all buttons and tab contents
+                const buttons = document.querySelectorAll('.tab-btn');
+                const contents = document.querySelectorAll('.tab-content');
+                
+                buttons.forEach(btn => {
+                    if (btn.getAttribute('data-tahun-ajaran') === selectedYear) {
+                        btn.classList.remove('hidden');
+                    } else {
+                        btn.classList.add('hidden');
+                    }
+                });
+
+                contents.forEach(content => {
+                    content.classList.add('hidden');
+                });
+
+                // Find the first visible button for this year and activate it
+                const firstVisibleBtn = document.querySelector(`.tab-btn[data-tahun-ajaran="${selectedYear}"]`);
+                if (firstVisibleBtn) {
+                    const tabId = firstVisibleBtn.id.replace('btn-', '');
+                    switchTab(tabId);
+                }
+            }
+
+            // On page load, trigger filter for the first option in the dropdown
+            document.addEventListener('DOMContentLoaded', function() {
+                const select = document.getElementById('tahun-ajaran-select');
+                if (select) {
+                    filterTahunAjaran(select.value);
+                }
+            });
         </script>
     </body>
 </html>

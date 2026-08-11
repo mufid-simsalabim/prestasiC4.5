@@ -275,7 +275,7 @@ class AdminController extends Controller
     public function datalatihStore(Request $request)
     {
         $request->validate([
-            'nilai_ujian' => 'required|string',
+            'nilai_rata_rata' => 'required|string',
             'kehadiran' => 'required|string',
             'keaktifan' => 'required|string',
             'sikap' => 'required|string',
@@ -284,7 +284,7 @@ class AdminController extends Controller
 
         DataLatih::create([
             'user_id' => auth()->id(),
-            'nilai_ujian' => $request->nilai_ujian,
+            'nilai_rata_rata' => $request->nilai_rata_rata,
             'kehadiran' => $request->kehadiran,
             'keaktifan' => $request->keaktifan,
             'sikap' => $request->sikap,
@@ -297,7 +297,7 @@ class AdminController extends Controller
     public function datalatihUpdate(Request $request, DataLatih $datalatih)
     {
         $request->validate([
-            'nilai_ujian' => 'required|string',
+            'nilai_rata_rata' => 'required|string',
             'kehadiran' => 'required|string',
             'keaktifan' => 'required|string',
             'sikap' => 'required|string',
@@ -305,7 +305,7 @@ class AdminController extends Controller
         ]);
 
         $datalatih->update([
-            'nilai_ujian' => $request->nilai_ujian,
+            'nilai_rata_rata' => $request->nilai_rata_rata,
             'kehadiran' => $request->kehadiran,
             'keaktifan' => $request->keaktifan,
             'sikap' => $request->sikap,
@@ -331,7 +331,7 @@ class AdminController extends Controller
         $callback = function() {
             $file = fopen('php://output', 'w');
             // Write headers
-            fputcsv($file, ['nama', 'kelas', 'nilai_ujian', 'kehadiran', 'keaktifan', 'sikap', 'keputusan_akhir'], ';');
+            fputcsv($file, ['nama', 'kelas', 'nilai_rata_rata', 'kehadiran', 'keaktifan', 'sikap', 'keputusan_akhir'], ';');
             // Write sample rows
             fputcsv($file, ['Ahmad', '1A', 'Tinggi', 'Baik', 'Aktif', 'Sangat Baik', 'Berprestasi'], ';');
             fputcsv($file, ['Bambang', '1B', 'Sedang', 'Cukup', 'Cukup', 'Baik', 'Tidak Berprestasi'], ';');
@@ -344,78 +344,152 @@ class AdminController extends Controller
     public function datalatihImport(Request $request)
     {
         $request->validate([
-            'file_csv' => 'required|file|mimes:csv,txt,xlsx',
+            'file_csv' => 'required|file|mimes:csv,txt,xlsx,xls',
         ]);
 
         $file = $request->file('file_csv');
         $filePath = $file->getRealPath();
+        $extension = strtolower($file->getClientOriginalExtension());
 
-        $handle = fopen($filePath, 'r');
-        if ($handle === false) {
-            return redirect()->back()->with('error', 'Gagal membuka file.');
-        }
+        $required = ['nama', 'kelas', 'nilai_rata_rata', 'kehadiran', 'keaktifan', 'sikap', 'keputusan_akhir'];
 
-        // Read header
-        $header = fgetcsv($handle, 1000, ';');
-        $delimiter = ';';
-        if (count($header) <= 1) {
-            rewind($handle);
-            $header = fgetcsv($handle, 1000, ',');
-            $delimiter = ',';
-        }
+        if ($extension === 'xlsx' || $extension === 'xls') {
+            try {
+                $spreadsheet = \PhpOffice\PhpSpreadsheet\IOFactory::load($filePath);
+                $worksheet = $spreadsheet->getActiveSheet();
+                $rows = $worksheet->toArray(null, true, true, true);
 
-        // Clean header values from quotes or BOM
-        $header = array_map(function($h) {
-            // Clean BOM (Byte Order Mark) if present
-            $h = preg_replace('/[\x{00EF}\x{00BB}\x{00BF}\x{FEFF}]/u', '', $h);
-            return strtolower(trim(str_replace('"', '', $h)));
-        }, $header);
+                if (empty($rows)) {
+                    return redirect()->back()->with('error', 'File Excel kosong.');
+                }
 
-        // Required headers
-        $required = ['nama', 'kelas', 'nilai_ujian', 'kehadiran', 'keaktifan', 'sikap', 'keputusan_akhir'];
-        
-        // Validate headers
-        foreach ($required as $req) {
-            if (!in_array($req, $header)) {
-                fclose($handle);
-                return redirect()->back()->with('error', 'Format header file CSV tidak sesuai. Kolom wajib: nama, kelas, nilai_ujian, kehadiran, keaktifan, sikap, keputusan_akhir. (Pemisah harus koma atau titik koma)');
+                // First row is the header
+                $firstRow = array_shift($rows);
+                $header = array_map(function($val) {
+                    return strtolower(trim(str_replace('"', '', $val)));
+                }, $firstRow);
+
+                $header = array_values($header);
+
+                // Validate headers
+                foreach ($required as $req) {
+                    if (!in_array($req, $header)) {
+                        return redirect()->back()->with('error', 'Format header file Excel tidak sesuai. Kolom wajib: nama, kelas, nilai_rata_rata, kehadiran, keaktifan, sikap, keputusan_akhir.');
+                    }
+                }
+
+                // Hapus data latih sebelumnya sebelum mengimpor data baru
+                DataLatih::query()->delete();
+
+                $successCount = 0;
+                foreach ($rows as $row) {
+                    $rowValues = array_values($row);
+                    if (count($rowValues) < count($header)) continue;
+
+                    $data = array_combine($header, array_slice($rowValues, 0, count($header)));
+
+                    $nama = isset($data['nama']) ? trim($data['nama']) : null;
+                    $kelas = isset($data['kelas']) ? trim($data['kelas']) : null;
+                    $nilai_rata_rata = isset($data['nilai_rata_rata']) ? trim($data['nilai_rata_rata']) : null;
+                    $kehadiran = isset($data['kehadiran']) ? trim($data['kehadiran']) : null;
+                    $keaktifan = isset($data['keaktifan']) ? trim($data['keaktifan']) : null;
+                    $sikap = isset($data['sikap']) ? trim($data['sikap']) : null;
+                    $keputusan_akhir = isset($data['keputusan_akhir']) ? trim($data['keputusan_akhir']) : null;
+
+                    if (empty($nama) || empty($kelas) || empty($nilai_rata_rata) || empty($kehadiran) || empty($keaktifan) || empty($sikap) || empty($keputusan_akhir)) {
+                        continue;
+                    }
+
+                    DataLatih::create([
+                        'user_id' => auth()->id(),
+                        'nama' => $nama,
+                        'kelas' => $kelas,
+                        'nilai_rata_rata' => $nilai_rata_rata,
+                        'kehadiran' => $kehadiran,
+                        'keaktifan' => $keaktifan,
+                        'sikap' => $sikap,
+                        'keputusan_akhir' => $keputusan_akhir,
+                    ]);
+                    $successCount++;
+                }
+
+                return redirect()->route('admin.datalatih.index')->with('success', $successCount . ' data latih berhasil diimpor dari Excel.');
+            } catch (\Exception $e) {
+                return redirect()->back()->with('error', 'Gagal memproses file Excel: ' . $e->getMessage());
             }
-        }
-
-        $successCount = 0;
-        while (($row = fgetcsv($handle, 1000, $delimiter)) !== false) {
-            if (count($row) < count($header)) continue;
-            
-            $data = array_combine($header, $row);
-
-            $nama = trim($data['nama']);
-            $kelas = trim($data['kelas']);
-            $nilai_ujian = trim($data['nilai_ujian']);
-            $kehadiran = trim($data['kehadiran']);
-            $keaktifan = trim($data['keaktifan']);
-            $sikap = trim($data['sikap']);
-            $keputusan_akhir = trim($data['keputusan_akhir']);
-
-            if (empty($nama) || empty($kelas) || empty($nilai_ujian) || empty($kehadiran) || empty($keaktifan) || empty($sikap) || empty($keputusan_akhir)) {
-                continue;
+        } else {
+            // Parse CSV / TXT
+            $handle = fopen($filePath, 'r');
+            if ($handle === false) {
+                return redirect()->back()->with('error', 'Gagal membuka file.');
             }
 
-            DataLatih::create([
-                'user_id' => auth()->id(),
-                'nama' => $nama,
-                'kelas' => $kelas,
-                'nilai_ujian' => $nilai_ujian,
-                'kehadiran' => $kehadiran,
-                'keaktifan' => $keaktifan,
-                'sikap' => $sikap,
-                'keputusan_akhir' => $keputusan_akhir,
-            ]);
-            $successCount++;
+            // Read header
+            $header = fgetcsv($handle, 1000, ';');
+            $delimiter = ';';
+            if (count($header) <= 1) {
+                rewind($handle);
+                $header = fgetcsv($handle, 1000, ',');
+                $delimiter = ',';
+            }
+            if (count($header) <= 1) {
+                rewind($handle);
+                $header = fgetcsv($handle, 1000, "\t");
+                $delimiter = "\t";
+            }
+
+            // Clean header values from quotes or BOM
+            $header = array_map(function($h) {
+                $h = preg_replace('/[\x{00EF}\x{00BB}\x{00BF}\x{FEFF}]/u', '', $h);
+                return strtolower(trim(str_replace('"', '', $h)));
+            }, $header);
+
+            // Validate headers
+            foreach ($required as $req) {
+                if (!in_array($req, $header)) {
+                    fclose($handle);
+                    return redirect()->back()->with('error', 'Format header file CSV tidak sesuai. Kolom wajib: nama, kelas, nilai_rata_rata, kehadiran, keaktifan, sikap, keputusan_akhir. (Pemisah harus koma atau titik koma)');
+                }
+            }
+
+            // Hapus data latih sebelumnya sebelum mengimpor data baru
+            DataLatih::query()->delete();
+
+            $successCount = 0;
+            while (($row = fgetcsv($handle, 1000, $delimiter)) !== false) {
+                if (count($row) < count($header)) continue;
+
+                $data = array_combine($header, $row);
+
+                $nama = trim($data['nama']);
+                $kelas = trim($data['kelas']);
+                $nilai_rata_rata = trim($data['nilai_rata_rata']);
+                $kehadiran = trim($data['kehadiran']);
+                $keaktifan = trim($data['keaktifan']);
+                $sikap = trim($data['sikap']);
+                $keputusan_akhir = trim($data['keputusan_akhir']);
+
+                if (empty($nama) || empty($kelas) || empty($nilai_rata_rata) || empty($kehadiran) || empty($keaktifan) || empty($sikap) || empty($keputusan_akhir)) {
+                    continue;
+                }
+
+                DataLatih::create([
+                    'user_id' => auth()->id(),
+                    'nama' => $nama,
+                    'kelas' => $kelas,
+                    'nilai_rata_rata' => $nilai_rata_rata,
+                    'kehadiran' => $kehadiran,
+                    'keaktifan' => $keaktifan,
+                    'sikap' => $sikap,
+                    'keputusan_akhir' => $keputusan_akhir,
+                ]);
+                $successCount++;
+            }
+
+            fclose($handle);
+
+            return redirect()->route('admin.datalatih.index')->with('success', $successCount . ' data latih berhasil diimpor dari CSV.');
         }
-
-        fclose($handle);
-
-        return redirect()->route('admin.datalatih.index')->with('success', $successCount . ' data latih berhasil diimpor.');
     }
 
     // RULE C4.5 LIST
